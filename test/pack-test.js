@@ -1,0 +1,21 @@
+process.env.HLOMC_DATA = require('path').join(require('os').tmpdir(), 'hlomc-test');
+const modpack = require('../src/core/modpack');
+const manage = require('../src/core/manage');
+const fs = require('fs');
+const file = process.argv[2];
+(async () => {
+  console.log('format:', modpack.detect(file));
+  let last = 0;
+  const r = await modpack.importLocal(file, (s, p) => { if (!p || Date.now() - last > 5000) { last = Date.now(); console.log(s, p && p.total ? p.done + '/' + p.total : ''); } }, l => process.stdout.write(l), 'cf-test');
+  console.log('RESULT', JSON.stringify(r));
+  const l = manage.list(r.id);
+  console.log('mods:', l.mod.map(m => m.file), 'gameDir:', l.gameDir);
+  console.log('override exists:', fs.existsSync(require('path').join(l.gameDir, 'config/hlomc-test.cfg')));
+  const f = l.mod[0].file;
+  const off = manage.toggle(r.id, 'mod', f); console.log('toggle ->', off);
+  console.log('toggle back ->', manage.toggle(r.id, 'mod', off));
+  fs.writeFileSync('/tmp/fake-shader.zip', 'x');
+  console.log('import shader:', JSON.stringify(manage.importFiles(r.id, 'shader', ['/tmp/fake-shader.zip', '/tmp/cftest.zip.txt'])));
+  console.log('shaders:', manage.list(r.id).shader.map(s => s.file));
+  manage.remove(r.id, 'shader', 'fake-shader.zip'); console.log('after remove:', manage.list(r.id).shader.length);
+})().catch(e => { console.error('FAIL', e); process.exit(1); });
