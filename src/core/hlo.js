@@ -42,7 +42,9 @@ async function req(method, p, body, token) {
 }
 
 function keep(d, card) {
-  const s = { access: d.access_token, refresh: d.refresh_token, expires: Date.now() + (d.expires_in || 3600) * 1000, email: d.user && d.user.email, card: card || null };
+  const raw = d.user && d.user.email || '';
+  const shown = /@phone\.hlo\.invalid$/.test(raw) ? '+' + raw.split('@')[0] : raw; // 手机号账号显示成号码
+  const s = { access: d.access_token, refresh: d.refresh_token, expires: Date.now() + (d.expires_in || 3600) * 1000, email: shown, card: card || null };
   saveSess(s); return s;
 }
 
@@ -55,8 +57,17 @@ async function session() {
   catch (e) { if (e.status === 400 || e.status === 401) { saveSess(null); return null; } throw e; }
 }
 
+/** 官网手机号注册的账号在后台存成 <国家码+号码>@phone.hlo.invalid（11 位 1 开头默认补 86），与官网规则一致 */
+function toLoginEmail(input) {
+  const v = String(input || '').trim();
+  if (v.includes('@')) return v;
+  let n = v.replace(/[\s\-()（）]/g, '').replace(/^\+/, '');
+  if (/^1\d{10}$/.test(n)) n = '86' + n;
+  return n + '@phone.hlo.invalid';
+}
+
 async function login(email, password) {
-  const d = await req('POST', '/auth/v1/token?grant_type=password', { email: String(email).trim(), password });
+  const d = await req('POST', '/auth/v1/token?grant_type=password', { email: toLoginEmail(email), password });
   const s = keep(d, null);
   const cards = await listCards();
   if (cards.length) bind(cards[0].number);
@@ -107,4 +118,4 @@ function startTicking(cb) {
 }
 function stopTicking() { if (timer) { clearInterval(timer); timer = null; } }
 
-module.exports = { HLO, login, logout, status, listCards, createCard, bind, startTicking, stopTicking, tick, session };
+module.exports = { toLoginEmail, HLO, login, logout, status, listCards, createCard, bind, startTicking, stopTicking, tick, session };
