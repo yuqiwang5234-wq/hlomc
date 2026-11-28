@@ -639,7 +639,9 @@ function renderDV() {
   $('#dvBal').textContent = cur ? fmtMB(cur.balance) : t('dv.noCard');
   const p = dv.play || { pending_sec: 0, total_sec: 0, earned_mb: 0 };
   const left = Math.max(0, Math.ceil((600 - p.pending_sec) / 60));
-  $('#dvPlay').textContent = t(dv.ticking ? 'dv.playLive' : 'dv.playIdle', left, Math.floor(p.total_sec / 60), p.earned_mb);
+  let line = t(dv.ticking ? 'dv.playLive' : 'dv.playIdle', left, Math.floor(p.total_sec / 60), p.earned_mb);
+  if (p.daily_cap_mb != null) line += ' · ' + (p.today_mb >= p.daily_cap_mb ? t('dv.capped', p.daily_cap_mb) : t('dv.today', p.today_mb, p.daily_cap_mb));
+  $('#dvPlay').textContent = line;
   $('#dvBarFill').style.width = Math.min(100, p.pending_sec / 6) + '%';
   $('#dvList').innerHTML = cards.length ? cards.map(c => `<div class="dv-item ${c.number === dv.card ? 'on' : ''}" data-num="${esc(c.number)}"><b>${esc(c.number)}</b><span>${esc(c.name)}</span><span>${fmtMB(c.balance)}</span></div>`).join('') : `<p class="muted small">${t('dv.noCardTip')}</p>`;
   chip.classList.toggle('hidden', !cur);
@@ -662,7 +664,7 @@ $('#dvBtnSite').onclick = () => api.openUrl(dv.site || 'https://yuqiwang5234-hlo
 $('#dvBtnShop').onclick = () => api.openUrl(dv.site || 'https://yuqiwang5234-hlo.static.hf.space');
 $('#dvBtnLogout').onclick = async () => { dv = await api.call('hlo:logout'); renderDV(); };
 $('#dvBtnNew').onclick = async () => {
-  try { await api.call('hlo:createCard', ''); await refreshDV(); toast(t('dv.created')); } catch (e) { toast(errText(e)); }
+  try { const c = await api.call('hlo:createCard', ''); await refreshDV(); toast(c && c.giftDenied ? t('dv.giftDenied') : t('dv.created')); } catch (e) { toast(errText(e)); }
 };
 $('#dvList').onclick = async e => {
   const it = e.target.closest('.dv-item'); if (!it) return;
@@ -672,7 +674,7 @@ $('#dvChip').onclick = () => $('.nav[data-page=dv]').click();
 api.on('hlo:tick', r => {
   if (r.error) { if (dv.logged) { dv.offline = r.error === 'err.hloNet'; renderDV(); } return; }
   dv.offline = false; dv.ticking = true;
-  dv.play = { pending_sec: r.pending_sec, total_sec: r.total_sec, earned_mb: r.earned_mb };
+  dv.play = { pending_sec: r.pending_sec, total_sec: r.total_sec, earned_mb: r.earned_mb, today_mb: r.today_mb, daily_cap_mb: r.daily_cap_mb };
   const c = (dv.cards || []).find(x => x.number === r.card); if (c) c.balance = r.balance;
   if (r.awarded_mb > 0) toast(t('dv.reward', r.awarded_mb));
   renderDV();
