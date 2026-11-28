@@ -97,6 +97,13 @@ handle('mods:fix', async (taskId, id) => {
 // 版本管理
 const manage = require('./core/manage');
 handle('manage:list', id => manage.list(id));
+// hlo 服务器 / DV 通行卡
+const hlo = require('./core/hlo');
+handle('hlo:status', () => hlo.status());
+handle('hlo:login', (email, pw) => hlo.login(email, pw));
+handle('hlo:logout', () => { hlo.logout(); return { logged: false }; });
+handle('hlo:createCard', name => hlo.createCard(name));
+handle('hlo:bind', num => { hlo.bind(num); return hlo.status(); });
 handle('manage:compat', (id, on) => on === undefined ? manage.compatInfo(id) : manage.setCompat(id, on));
 handle('manage:import', async (id, type) => {
   const filters = type === 'mod' ? [{ name: 'Mod (.jar)', extensions: ['jar'] }] : [{ name: type === 'shader' ? 'Shader (.zip)' : 'Resource pack (.zip)', extensions: ['zip'] }];
@@ -130,9 +137,11 @@ handle('game:launch', async (taskId, versionId) => {
     tail.push(l); if (tail.length > 400) tail.splice(0, tail.length - 400);
   });
   running.set(versionId, child);
+  hlo.startTicking(r => send('hlo:tick', r)); // 游戏运行时累计时长，每满 10 分钟 +1 MB
   child.on('error', e => { tail.push(String(e && e.message)); });
   child.on('exit', (code, signal) => {
     running.delete(versionId);
+    if (!running.size) hlo.stopTicking();
     const log = tail.join('');
     const killed = signal === 'SIGTERM' || killedByUser.delete(versionId);
     const crashed = !killed && (code !== 0 || Date.now() - started < 10000);

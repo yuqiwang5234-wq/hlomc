@@ -72,6 +72,7 @@ $$('.nav').forEach(b => b.onclick = () => {
   $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + b.dataset.page));
   if (b.dataset.page === 'download' && !remote) loadRemote();
   if (b.dataset.page === 'versions') renderInstalled();
+  if (b.dataset.page === 'dv') refreshDV();
 });
 $$('.tab').forEach(b => b.onclick = () => {
   $$('.tab').forEach(x => x.classList.toggle('active', x === b));
@@ -618,3 +619,63 @@ $('#secretOk').onclick = trySecret;
 $('#secretPwd').onkeydown = e => { if (e.key === 'Enter') trySecret(); if (e.key === 'Escape') $('#secretModal').classList.add('hidden'); };
 $('#secretClose').onclick = () => $('#secretModal').classList.add('hidden');
 $('#authorMail').onclick = e => { e.preventDefault(); api.openUrl('mailto:xhchddu78@outlook.com'); };
+
+/* ---------------- DV 通行卡（hlo 服务器） ---------------- */
+let dv = { logged: false };
+const fmtMB = b => (b / 1048576).toFixed(2) + ' MB';
+function renderDV() {
+  const conn = $('#dvConn');
+  conn.className = 'dv-conn ' + (dv.logged ? (dv.offline ? 'off' : 'on') : '');
+  conn.textContent = dv.logged ? (dv.offline ? t('dv.offline') : t('dv.online')) : t('dv.notLogged');
+  $('#dvLogin').classList.toggle('hidden', !!dv.logged);
+  $('#dvMain').classList.toggle('hidden', !dv.logged);
+  const chip = $('#dvChip');
+  if (!dv.logged) { chip.classList.add('hidden'); return; }
+  const cards = dv.cards || [];
+  const cur = cards.find(c => c.number === dv.card);
+  $('#dvEmailShow').textContent = dv.email || '';
+  $('#dvNum').textContent = cur ? cur.number : '—';
+  $('#dvName').textContent = cur ? cur.name : '';
+  $('#dvBal').textContent = cur ? fmtMB(cur.balance) : t('dv.noCard');
+  const p = dv.play || { pending_sec: 0, total_sec: 0, earned_mb: 0 };
+  const left = Math.max(0, Math.ceil((600 - p.pending_sec) / 60));
+  $('#dvPlay').textContent = t(dv.ticking ? 'dv.playLive' : 'dv.playIdle', left, Math.floor(p.total_sec / 60), p.earned_mb);
+  $('#dvBarFill').style.width = Math.min(100, p.pending_sec / 6) + '%';
+  $('#dvList').innerHTML = cards.length ? cards.map(c => `<div class="dv-item ${c.number === dv.card ? 'on' : ''}" data-num="${esc(c.number)}"><b>${esc(c.number)}</b><span>${esc(c.name)}</span><span>${fmtMB(c.balance)}</span></div>`).join('') : `<p class="muted small">${t('dv.noCardTip')}</p>`;
+  chip.classList.toggle('hidden', !cur);
+  chip.classList.toggle('live', !!dv.ticking);
+  if (cur) chip.innerHTML = `<b>◈ ${esc(cur.number)}</b><span>${fmtMB(cur.balance)}</span><span class="muted">${dv.ticking ? t('dv.chipLive', left) : t('dv.chipIdle')}</span>`;
+}
+async function refreshDV() {
+  try { dv = await api.call('hlo:status'); } catch (e) { dv = { logged: false }; }
+  renderDV();
+}
+$('#dvBtnLogin').onclick = async () => {
+  $('#dvErr').textContent = '';
+  const btn = $('#dvBtnLogin'); btn.disabled = true;
+  try { dv = await api.call('hlo:login', $('#dvEmail').value, $('#dvPwd').value); $('#dvPwd').value = ''; renderDV(); toast(t('dv.loggedIn')); }
+  catch (e) { $('#dvErr').textContent = errText(e); }
+  finally { btn.disabled = false; }
+};
+$('#dvPwd').onkeydown = e => { if (e.key === 'Enter') $('#dvBtnLogin').click(); };
+$('#dvBtnSite').onclick = () => api.openUrl(dv.site || 'https://yuqiwang5234-hlo.static.hf.space');
+$('#dvBtnShop').onclick = () => api.openUrl(dv.site || 'https://yuqiwang5234-hlo.static.hf.space');
+$('#dvBtnLogout').onclick = async () => { dv = await api.call('hlo:logout'); renderDV(); };
+$('#dvBtnNew').onclick = async () => {
+  try { await api.call('hlo:createCard', ''); await refreshDV(); toast(t('dv.created')); } catch (e) { toast(errText(e)); }
+};
+$('#dvList').onclick = async e => {
+  const it = e.target.closest('.dv-item'); if (!it) return;
+  dv = await api.call('hlo:bind', it.dataset.num); renderDV();
+};
+$('#dvChip').onclick = () => $('.nav[data-page=dv]').click();
+api.on('hlo:tick', r => {
+  if (r.error) { if (dv.logged) { dv.offline = r.error === 'err.hloNet'; renderDV(); } return; }
+  dv.offline = false; dv.ticking = true;
+  dv.play = { pending_sec: r.pending_sec, total_sec: r.total_sec, earned_mb: r.earned_mb };
+  const c = (dv.cards || []).find(x => x.number === r.card); if (c) c.balance = r.balance;
+  if (r.awarded_mb > 0) toast(t('dv.reward', r.awarded_mb));
+  renderDV();
+});
+api.on('game:exit', () => { setTimeout(refreshDV, 500); });
+refreshDV();

@@ -26,6 +26,7 @@
       <button class="nav active" data-page="launch"><i>▶</i><span data-i18n="nav.launch">启动</span></button>
       <button class="nav" data-page="download"><i>⬇</i><span data-i18n="nav.download">下载</span></button>
       <button class="nav" data-page="versions"><i>▤</i><span data-i18n="nav.versions">版本</span></button>
+      <button class="nav" data-page="dv"><i>◈</i><span data-i18n="nav.dv">DV 卡</span></button>
       <button class="nav" data-page="settings"><i>⚙</i><span data-i18n="nav.settings">设置</span></button>
       <button class="nav" data-page="about"><i>ⓘ</i><span data-i18n="nav.about">关于</span></button>
     </nav>
@@ -61,7 +62,56 @@
           <button class="danger hidden" id="btnKill" data-i18n="launch.kill">结束进程</button>
           <button class="ghost" id="btnToggleLog" data-i18n="launch.log">游戏日志</button>
         </div>
+        <div class="dv-chip hidden" id="dvChip"></div>
         <pre id="gameLog" class="log hidden"></pre>
+      </section>
+
+      <!-- DV 通行卡（连接 hlo 服务器） -->
+      <section class="page" id="page-dv">
+        <div class="dv-head">
+          <h2 data-i18n="dv.title">DV 通行卡</h2>
+          <span class="dv-conn" id="dvConn"></span>
+        </div>
+        <div class="card dv-login" id="dvLogin">
+          <p class="muted" data-i18n="dv.loginTip"></p>
+          <input id="dvEmail" type="email" autocomplete="username" data-i18n-ph="dv.email" />
+          <input id="dvPwd" type="password" autocomplete="current-password" data-i18n-ph="dv.pwd" />
+          <div class="err" id="dvErr"></div>
+          <div class="row">
+            <button class="primary" id="dvBtnLogin" data-i18n="dv.login">登录</button>
+            <button class="ghost" id="dvBtnSite" data-i18n="dv.register">去官网注册</button>
+          </div>
+        </div>
+        <div class="dv-main hidden" id="dvMain">
+          <div class="dv-top">
+            <div class="dv-card" id="dvCard">
+              <div class="dv-left"></div><div class="dv-right"></div>
+              <div class="dv-chipgold"></div>
+              <div class="dv-logo">hlo</div>
+              <div class="dv-pass">DV PASS</div>
+              <div class="dv-num" id="dvNum"></div>
+              <div class="dv-name" id="dvName"></div>
+            </div>
+            <div class="dv-info">
+              <div class="muted small" data-i18n="dv.balance">余额</div>
+              <div class="dv-bal" id="dvBal">—</div>
+              <div class="dv-play" id="dvPlay"></div>
+              <div class="dv-bar"><div id="dvBarFill"></div></div>
+              <p class="muted small" data-i18n="dv.rule"></p>
+            </div>
+          </div>
+          <div class="card">
+            <label data-i18n="dv.myCards">我的卡片（点击设为计时卡）</label>
+            <div class="dv-list" id="dvList"></div>
+            <div class="row">
+              <button id="dvBtnNew" data-i18n="dv.newCard">新建卡片</button>
+              <button class="ghost" id="dvBtnShop" data-i18n="dv.shop">打开 hlo城</button>
+              <span class="grow"></span>
+              <span class="muted small" id="dvEmailShow"></span>
+              <button class="ghost" id="dvBtnLogout" data-i18n="dv.logout">退出登录</button>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- 下载 -->

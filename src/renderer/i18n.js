@@ -1,6 +1,13 @@
 // 多语言：中文 / English
 const I18N = {
   'zh-CN': {
+    'nav.dv': 'DV 卡', 'dv.title': 'DV 通行卡', 'dv.online': '已连接 hlo 服务器', 'dv.offline': '连不上 hlo 服务器', 'dv.notLogged': '未登录',
+    'dv.loginTip': '用 hlo 官网账号登录，绑定 DV 通行卡后，每玩 10 分钟游戏自动 +1 MB。', 'dv.email': '邮箱', 'dv.pwd': '密码', 'dv.login': '登录', 'dv.register': '去官网注册',
+    'dv.balance': '余额', 'dv.noCard': '还没有卡', 'dv.noCardTip': '还没有卡片，点「新建卡片」，首张送 5 MB。', 'dv.myCards': '我的卡片（点击设为计时卡）', 'dv.newCard': '新建卡片', 'dv.shop': '打开 hlo城', 'dv.logout': '退出登录',
+    'dv.rule': '启动游戏后自动计时，服务器每满 10 分钟给计时卡加 1 MB；关掉游戏超过 2 分钟会重新计时。',
+    'dv.playLive': '计时中 · 再玩 {0} 分钟 +1 MB · 累计 {1} 分钟 · 已赚 {2} MB', 'dv.playIdle': '启动游戏开始计时 · 下次奖励还差 {0} 分钟 · 累计 {1} 分钟 · 已赚 {2} MB',
+    'dv.chipLive': '计时中，再玩 {0} 分钟 +1 MB', 'dv.chipIdle': '启动游戏后开始计时', 'dv.reward': '游戏时长奖励 +{0} MB 已到账', 'dv.loggedIn': '已登录 hlo 服务器', 'dv.created': '新卡片已创建',
+    'err.hloLogin': '邮箱或密码不对', 'err.hloNet': '连不上 hlo 服务器，请检查网络', 'err.hloNotLogged': '请先登录',
     'nav.launch': '启动', 'nav.download': '下载', 'nav.versions': '版本', 'nav.settings': '设置', 'nav.about': '关于',
     'launch.title': '开始游戏', 'launch.button': '启动游戏', 'launch.running': '游戏运行中', 'launch.kill': '结束进程',
     'launch.account': '离线账号', 'launch.version': '游戏版本', 'launch.noVersion': '还没有安装任何版本，去“下载”里装一个吧',
@@ -58,6 +65,13 @@ const I18N = {
     'common.cancel': '取消', 'common.ok': '确定', 'common.skip': '点击跳过'
   },
   'en-US': {
+    'nav.dv': 'DV Card', 'dv.title': 'DV Pass', 'dv.online': 'Connected to hlo server', 'dv.offline': 'Can\'t reach hlo server', 'dv.notLogged': 'Not signed in',
+    'dv.loginTip': 'Sign in with your hlo website account. With a DV Pass linked, every 10 minutes of play adds 1 MB.', 'dv.email': 'Email', 'dv.pwd': 'Password', 'dv.login': 'Sign in', 'dv.register': 'Sign up on the website',
+    'dv.balance': 'Balance', 'dv.noCard': 'No card yet', 'dv.noCardTip': 'No cards yet. Create one; your first card comes with 5 MB.', 'dv.myCards': 'My cards (click to earn on it)', 'dv.newCard': 'New card', 'dv.shop': 'Open hlo Town', 'dv.logout': 'Sign out',
+    'dv.rule': 'Play time is counted by the server while the game runs: every full 10 minutes adds 1 MB. Closing the game for over 2 minutes restarts the count.',
+    'dv.playLive': 'Counting · {0} min to +1 MB · {1} min played · {2} MB earned', 'dv.playIdle': 'Launch a game to start · {0} min to next reward · {1} min played · {2} MB earned',
+    'dv.chipLive': 'Counting, {0} min to +1 MB', 'dv.chipIdle': 'Starts counting when you play', 'dv.reward': 'Play reward +{0} MB added', 'dv.loggedIn': 'Signed in to hlo server', 'dv.created': 'New card created',
+    'err.hloLogin': 'Wrong email or password', 'err.hloNet': 'Can\'t reach the hlo server. Check your connection.', 'err.hloNotLogged': 'Please sign in first',
     'nav.launch': 'Play', 'nav.download': 'Download', 'nav.versions': 'Versions', 'nav.settings': 'Settings', 'nav.about': 'About',
     'launch.title': 'Ready to play', 'launch.button': 'Launch', 'launch.running': 'Game running', 'launch.kill': 'Kill process',
     'launch.account': 'Offline account', 'launch.version': 'Game version', 'launch.noVersion': 'No versions installed yet. Grab one under Download.',

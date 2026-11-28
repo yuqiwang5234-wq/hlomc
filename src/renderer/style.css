@@ -249,3 +249,36 @@ button.center { display: block; margin: 12px auto; }
 .hlo-text b { font-size: 13px; color: #2a2a31; }
 .hlo-text small { font-size: 11px; color: #9a7a2a; }
 .badge.hlo { background: #3a2a00; color: #ffc85a; border-color: #6a4c00; }
+
+/* ---------- DV 通行卡 ---------- */
+.dv-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.dv-head h2 { margin: 0; }
+.dv-conn { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.dv-conn::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #666; }
+.dv-conn.on::before { background: #7bd88f; box-shadow: 0 0 8px #7bd88f; }
+.dv-conn.off::before { background: var(--danger); }
+.dv-login { max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+.dv-top { display: flex; gap: 24px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+.dv-card { position: relative; width: 340px; height: 214px; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.5); flex: none; transition: transform .2s; }
+.dv-card:hover { transform: rotateY(-6deg) rotateX(4deg) scale(1.02); }
+.dv-left { position: absolute; inset: 0 50% 0 0; background: conic-gradient(from 210deg at 70% 50%, #ff6a3d, #ffb13d, #7bd88f, #3dc5ff, #8a6bff, #ff4fa3, #ff6a3d); }
+.dv-right { position: absolute; inset: 0 0 0 50%; background: #0b0b0d; }
+.dv-chipgold { position: absolute; left: 26px; top: 64px; width: 44px; height: 32px; border-radius: 6px; background: linear-gradient(135deg, #f7dd8a, #c9a24a); }
+.dv-logo { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 54px; font-weight: 800; letter-spacing: 1px;
+  background: linear-gradient(90deg, #0b0b0d 50%, #fff 50%); -webkit-background-clip: text; color: transparent; }
+.dv-pass { position: absolute; right: 18px; top: 16px; font-size: 12px; font-weight: 700; color: #ddd; letter-spacing: 2px; }
+.dv-num { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; font: 600 20px/1 Consolas, monospace; letter-spacing: 2px;
+  background: linear-gradient(90deg, #111 50%, #f2f2f2 50%); -webkit-background-clip: text; color: transparent; }
+.dv-name { position: absolute; right: 18px; bottom: 16px; font-size: 13px; color: #bbb; }
+.dv-info { flex: 1; min-width: 240px; }
+.dv-bal { font-size: 40px; font-weight: 800; color: #ffb35a; margin: 2px 0 10px; }
+.dv-play { font-size: 13px; margin-bottom: 8px; }
+.dv-bar { height: 8px; border-radius: 4px; background: #2a2a31; overflow: hidden; margin-bottom: 8px; }
+.dv-bar > div { height: 100%; width: 0; background: linear-gradient(90deg, #ff9a4a, #ffd35a); transition: width .4s; }
+.dv-list { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 12px; }
+.dv-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); cursor: pointer; font-size: 13px; }
+.dv-item.on { border-color: #ff9a4a; background: rgba(255,154,74,.08); }
+.dv-item b { font-family: Consolas, monospace; letter-spacing: 1px; }
+.dv-chip { margin-top: 12px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 13px; cursor: pointer; display: inline-flex; gap: 10px; align-items: center; }
+.dv-chip.live { border-color: #ff9a4a; }
+.grow { flex: 1; }
