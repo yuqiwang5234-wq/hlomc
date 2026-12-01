@@ -1,5 +1,7 @@
 # hlomc 启动器 0.99.0
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/yuqiwang5234-wq/hlomc)
+
 免费、开源的我的世界 Java 版启动器。离线账号、游戏本体、Java、模组、光影、整合包，一站搞定。
 A free Minecraft Java Edition launcher with offline accounts, mods, shaders and modpacks. UI in 中文 / English.
 
